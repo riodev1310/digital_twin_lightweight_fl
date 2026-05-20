@@ -1,0 +1,71 @@
+experiment:
+  name: "digital_twin_frl_lcsmc"
+  num_clients: 10
+  rounds: 100
+  seed: 42
+  device: "auto"
+  resume_from_round:
+
+data:
+  data_path: "./datasets/road_multi_label.csv"
+  test_ratio: 0.2
+  distribution_dir:
+  num_workers: 0
+  pin_memory: true
+  max_samples:
+  standardize_features: true
+
+partition:
+  strategy: "dirichlet"
+  dirichlet_alpha: 0.5
+  min_client_samples: 1
+  partition_retry_attempts: 30
+  rebalance_tolerance_ratio: 0.2
+
+model:
+  classifier: "LCSMCNet"
+  base_channels: 32
+  dropout: 0.2
+
+training:
+  batch_size: 256
+  eval_batch_size: 2048
+  local_epochs_base: 1
+  learning_rate: 0.001
+  optimizer: "adam"
+  weight_decay: 0.0
+  prune_amount: 0.15
+  prune_lambda: 0.00001
+  forward_alpha: 0.7
+  reverse_beta: 0.7
+  distill_temperature: 2.0
+
+digital_twin:
+  selection_fraction: 0.5
+  epsilon_greedy: 0.1
+  ddpg_window_min: 2
+  ddpg_window_max: 10
+  replay_buffer_size: 10000
+  target_accuracy_for_reward: 0.99
+  reward_lambda: 1.05
+  reward_base: 1.05
+  discount_gamma: 0.8
+
+generator:
+  latent_dim: 32
+  hidden_dim: 128
+  synthetic_batch_size: 256
+
+evaluation:
+  threshold: 0.5
+  eval_every_round: true
+  checkpoint_every_round: true
+  save_confusion_matrix: true
+  save_classification_report: true
+
+outputs:
+  output_dir: "./outputs/digital_twin"
+  save_checkpoints: true
+  save_metrics: true
+  save_plots: true
+  overwrite_metrics: true
